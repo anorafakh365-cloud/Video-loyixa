@@ -15,10 +15,13 @@ for i,(a,b,end) in enumerate(S):
     pts = 1/speed
     interp = "minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1," if speed < 0.9 else ""
     vf = (f"trim={a}:{b},setpts=PTS-STARTPTS,{interp}setpts={pts:.4f}*PTS,fps={FPS},"
-          f"hqdn3d=1.2:1.2:2.5:2.5,scale=1080:1920:flags=lanczos,unsharp=5:5:0.9:3:3:0,"
+          f"hqdn3d=1.5:1.5:3:3,scale=1080:1920:flags=lanczos,unsharp=5:5:0.7:3:3:0,scale=2160:3840:flags=lanczos,unsharp=7:7:0.6:5:5:0,cas=0.35,"
           f"eq=contrast=1.04:saturation=1.07,tpad=stop_mode=clone:stop_duration=6,trim=end_frame={nfr},setpts=PTS-STARTPTS")
     fn=f"{OUT}/s{i:02d}.mp4"; files.append(fn)
-    subprocess.run(["ffmpeg","-y","-v","error","-i",SRC,"-an","-vf",vf,"-c:v","libx264","-preset","slow","-crf","14","-pix_fmt","yuv420p",fn],check=True)
+    import os
+    if os.path.exists(fn+".done"): prev=end; continue
+    subprocess.run(["ffmpeg","-y","-v","error","-i",SRC,"-an","-vf",vf,"-c:v","libx264","-preset","slow","-crf","15","-pix_fmt","yuv420p",fn],check=True)
+    open(fn+".done","w").close()
     print(i, f"speed={speed:.2f}", nfr, flush=True)
     prev=end
 open(f"{OUT}/list.txt","w").write("".join(f"file '{f.split('/')[-1]}'\n" for f in files))

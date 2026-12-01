@@ -259,7 +259,7 @@ def frame(t):
     img.alpha_composite(TOPG)
     flash(img, t)
     # corner logo
-    la = ease((t - 0.3) / 0.6) * (1 - ease((t - 56.5) / 0.3))
+    la = 0  # corner logo removed; logo only on the end card
     if la > 0:
         b = BADGE.copy(); b.putalpha(b.split()[3].point(lambda v: v * la))
         s2 = BADGE_SH.copy(); s2.putalpha(s2.split()[3].point(lambda v: v * la))
@@ -287,8 +287,8 @@ if STILLS:
     sys.exit()
 
 p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-i", BASE, "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                      "-filter_complex", "[0:v][1:v]overlay=0:0:format=auto,format=yuv420p[v]", "-map", "[v]",
-                      "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-t", str(DUR), OUT], stdin=subprocess.PIPE)
+                      "-filter_complex", "[1:v]scale=2160:3840:flags=lanczos[o];[0:v][o]overlay=0:0:format=auto,format=yuv420p[v]", "-map", "[v]",
+                      "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-level", "5.1", "-t", str(DUR), OUT], stdin=subprocess.PIPE)
 for i in range(N):
     p.stdin.write(frame(i / FPS).tobytes())
 p.stdin.close(); p.wait()
