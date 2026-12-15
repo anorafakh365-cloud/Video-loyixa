@@ -1,0 +1,4 @@
+# vaqt(soniya)  fayl  [ovoz 0..1]
+0.00  sfx/boom.wav     0.9
+3.20  sfx/whoosh.wav   0.6
+12.40 sfx/chains.wav   0.7
